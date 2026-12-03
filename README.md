@@ -2,38 +2,33 @@
 
 A hotel employee enters a reservation and sees its estimated chance of cancellation. The model uses information available at booking time. An unrounded probability **above 45%** flags the reservation for follow-up.
 
-## What is ready
+## Completed tasks
 
-The prediction demo runs on `main`. In the Linux integration test, the booking form’s `/predict` route returned **12.6%** for the sample reservation, with **no follow-up**. The same route rejected an invalid booking with HTTP 422. [Core stack test](https://github.com/LoganJiangCa/Insy684-Mlops-Project/actions/runs/47005238758/job/143908466147)
+- **Train and register the model.** Prefect trains the Extra Trees and MLP ensemble. MLflow records a run for each classifier and the ensemble, registers the fitted model and verifies that it can be reloaded. The ensemble achieved a test ROC AUC of **0.8040** on **17,088** held-out bookings. [Training flow](hotel_training_flow.py) · [Notebook](notebooks/hotel_cancellation_prediction_MLflow.ipynb) · [Dataset](data/README.md)
+- **Predict and record a cancellation.** The staff form sends a booking to the API. The sample returned **12.6%** cancellation probability with **no follow-up**. The API saved the prediction in PostgreSQL and rejected an invalid booking with HTTP 422. [Browser-to-API test](https://github.com/LoganJiangCa/Insy684-Mlops-Project/actions/runs/47045311996/job/144043517471) · [API and database test](https://github.com/LoganJiangCa/Insy684-Mlops-Project/actions/runs/47045311923/job/144043517223)
+- **Monitor normal and changing traffic.** Docker Compose starts the prediction and monitoring services together. The simulator sends held-out bookings, Evidently measures drift and model performance, and Grafana shows the results alongside API metrics from Prometheus. The end-to-end test switched to drift traffic and observed the alert firing. [Compose file](docker-compose.yml) · [Monitoring test](https://github.com/LoganJiangCa/Insy684-Mlops-Project/actions/runs/47046750996/job/144048304876) · [Dashboard screenshots](#monitoring-dashboard)
+- **Test and publish three images.** GitHub Actions runs unit and integration tests. On `main`, the training, API and frontend workflows publish their images to GitHub Container Registry after their checks pass. [Training image](https://github.com/LoganJiangCa/Insy684-Mlops-Project/actions/runs/47045311951/job/144044675501) · [API image](https://github.com/LoganJiangCa/Insy684-Mlops-Project/actions/runs/47045311923/job/144044541226) · [Frontend image](https://github.com/LoganJiangCa/Insy684-Mlops-Project/actions/runs/47045311996/job/144044854547)
 
-| Completed on `main` | What works | Evidence |
+## Team contributions
+
+| Team member | What they delivered | Evidence |
 | --- | --- | --- |
-| Hotel training and model registry · Logan | Prefect trains the Extra Trees V2 and MLP V0 ensemble. MLflow records the runs and registers the fitted model. Test ROC AUC was **0.8040** on 17,088 held-out bookings. | [Flow](hotel_training_flow.py) · [Notebook](notebooks/hotel_cancellation_prediction_MLflow.ipynb) · [Dataset](data/README.md) |
-| Tests and image publishing · Logan | Eight unit tests cover validation and model behavior. A Docker test trains and reloads the registered model. GitHub Actions publishes the training and API images to GitHub Container Registry (GHCR). | [Unit tests](https://github.com/LoganJiangCa/Insy684-Mlops-Project/actions/runs/47005239119/job/143908466636) · [Training image](https://github.com/LoganJiangCa/Insy684-Mlops-Project/actions/runs/47005239119/job/143909857357) · [API image](https://github.com/LoganJiangCa/Insy684-Mlops-Project/actions/runs/47005238857/job/143909990641) |
-| Hotel prediction API · Dario | FastAPI accepts 22 booking fields, scores the reservation with the registered model and saves the prediction in PostgreSQL. `/metrics` exposes request counts, latency and errors. | [Merged PR #14](https://github.com/LoganJiangCa/Insy684-Mlops-Project/pull/14) · [API and database integration test](https://github.com/LoganJiangCa/Insy684-Mlops-Project/actions/runs/47005238857/job/143908466587) |
-| Booking form and core Docker Compose · Antonin | The editable form calls the API and displays the cancellation probability. Compose starts MLflow, training, PostgreSQL, the API and the frontend together. | [Merged PR #15](https://github.com/LoganJiangCa/Insy684-Mlops-Project/pull/15) · [Default Compose file](docker-compose.yml) |
-| Traffic and monitoring · Asad | A simulator sends unseen held-out bookings to `POST /predict` in normal or drift mode and records each real outcome by `request_id`. Evidently measures input drift and model performance every 15 seconds and saves both in PostgreSQL. Prometheus scrapes the API metrics. Grafana provisions one dashboard and three alerts from code. All four services join the default Compose file. | [Monitoring guide](docs/monitoring.md) · [Dashboard screenshots](#monitoring-dashboard) · [Monitoring workflow](.github/workflows/monitoring.yml) |
-
-## Team deliverables in integration order
-
-| Owner | Remaining work | How to check it |
-| --- | --- | --- |
-| **Asad Nadeem** · Traffic and monitoring | Done: simulator, Evidently drift and performance reports in PostgreSQL, Prometheus scraping `api:8000/metrics`, and the Grafana dashboard and alerts. [Monitoring guide](docs/monitoring.md) | Open http://localhost:3000, run `TRAFFIC_MODE=drift docker compose up -d traffic-simulator`, and watch **Input drift detected** fire. The two screenshots are under [Monitoring dashboard](#monitoring-dashboard). |
-| **Antonin Laferrière-Mailfait and Asad** · Final Compose integration | Done: `traffic-simulator`, `drift-monitor`, `prometheus` and `grafana` are in the default Compose file. | `docker compose up -d --build` starts the prediction and monitoring services together; `docker compose down` stops them. |
-| **Logan Jiang** · Frontend image publishing | Connect the existing frontend Dockerfile to the GHCR publishing workflow. The current frontend workflow builds and tests the image. | After a merge to `main`, verify the frontend publish job succeeds alongside the training and API publish jobs. |
-
-**Monitoring.** The simulator matches each held-out booking’s known outcome to its saved prediction using the returned `request_id` and the `true_label` column in `hotel_prediction_logs`. [Database and metrics guide](docs/model-api.md#database-and-metrics-for-asad) · [Monitoring guide](docs/monitoring.md)
+| **Logan Jiang** | Built the Prefect training flow and MLflow experiment tracking, registered and verified the ensemble, and added model tests and image publishing for training, API and frontend. Refined the Grafana layout and refreshed the normal and drift screenshots in PR #19. | [Training flow PR #8](https://github.com/LoganJiangCa/Insy684-Mlops-Project/pull/8) · [Training CI and publishing #9](https://github.com/LoganJiangCa/Insy684-Mlops-Project/pull/9) · [Frontend publishing #18](https://github.com/LoganJiangCa/Insy684-Mlops-Project/pull/18) · [Dashboard layout #19](https://github.com/LoganJiangCa/Insy684-Mlops-Project/pull/19) |
+| **Dario Guo** | Built the FastAPI prediction service. It validates 22 booking fields, loads the registered model, returns the cancellation probability and follow-up flag, and saves each prediction with a request ID in PostgreSQL. Added health and metrics endpoints and tested the API against the database. | [Hotel API PR #14](https://github.com/LoganJiangCa/Insy684-Mlops-Project/pull/14) · [API guide](docs/model-api.md) |
+| **Antonin Laferrière-Mailfait** | Built the editable booking form, connected it to the API and displayed the probability and follow-up decision. Configured Docker Compose to start MLflow, training, PostgreSQL, the API and the frontend together, and added a test that calls the API through the frontend. | [Frontend and Compose PR #15](https://github.com/LoganJiangCa/Insy684-Mlops-Project/pull/15) · [Frontend](frontend/) |
+| **Asad Nadeem** | Built the normal and drift traffic simulator and matched known booking outcomes to predictions by request ID. Added Evidently reports in PostgreSQL, Prometheus scraping, the Grafana dashboard and three alert rules. Integrated these services into Compose and tested the drift alert end to end. | [Monitoring PR #17](https://github.com/LoganJiangCa/Insy684-Mlops-Project/pull/17) · [Monitoring guide](docs/monitoring.md) |
 
 ## Run the hotel model today
 
 1. Start Docker and open the repository root on `main`. For a first run, copy `.env.example` to `.env`. Set `POSTGRES_PASSWORD` and put the same password in `DATABASE_URL`. If you already have a local `.env`, use its existing database credentials. Default Compose picks up the model version from training automatically.
 2. Run `docker compose up -d --build`. The first start trains and registers the model. To see progress, run `docker compose logs -f training`. Training should exit with code 0. `Ctrl+C` leaves the log viewer.
 3. Open the [booking form](http://localhost:8080) and click **Predict cancellation**. The sample gives **12.6%** with the Linux reference model. Change a booking field and submit again to get a new prediction. The API saves each successful prediction in PostgreSQL. [API and database instructions](docs/model-api.md)
-4. Open [MLflow](http://localhost:5000) to compare the runs in **Experiments → Hotel-Cancellation-Prediction** or inspect **Models → hotel-cancellation**. When finished, run `docker compose down`. The named volumes retain the registry and prediction records.
+4. Open [MLflow](http://localhost:5000) to compare the runs in **Experiments → Hotel-Cancellation-Prediction** or inspect **Models → hotel-cancellation**.
+5. Open the [Grafana dashboard](http://localhost:3000) to see the traffic and alert states. The [monitoring guide](docs/monitoring.md#run-the-demo) includes the Windows PowerShell and macOS/Linux commands to switch between normal and drift traffic. When finished, run `docker compose down`. The named volumes retain the registry and prediction records.
 
 To run training alone, use `docker compose -f compose.training.yml up -d --build` and stop it with `docker compose -f compose.training.yml down`. To run the training unit tests locally, install the model dependencies with `python -m pip install -r requirements-model.txt`, then run `python -m unittest discover -s tests -v`.
 
-**Find the checks on GitHub.** Open **Actions**, select a workflow, then a run and its job. Choose **CI → Unit tests** for training checks, **Model API → container-integration** for the API and database, or **Prediction frontend → stack** for the full prediction path. The successful `main` publish jobs push `/training` and `/model-api` to `ghcr.io/loganjiangca/insy684-mlops-project` with the commit SHA and `latest` tags.
+**Find the checks on GitHub.** Open [Actions](https://github.com/LoganJiangCa/Insy684-Mlops-Project/actions), choose a workflow, select a run, then click its job. Use **CI → Unit tests** for model tests, **Model API → container-integration** for the database check, **Prediction frontend → stack** for a prediction through the browser route, and **Monitoring → Full stack with drift alert** for the alarm. For a published image, open the relevant workflow’s `main` run and select its **publish** job. Each image has a commit SHA tag and a `latest` tag.
 
 ## Shared booking for the API, form and simulator
 
@@ -73,7 +68,7 @@ probability = float(model.predict(frame)[0])
 
 ## Architecture for the final local demo
 
-**Available on `main`.** The booking form calls the API, which loads the registered model and saves each prediction in PostgreSQL.
+The booking form calls the API, which loads the registered model and saves each prediction in PostgreSQL.
 
 ```mermaid
 flowchart TD
@@ -104,18 +99,21 @@ flowchart TD
 
 One Grafana dashboard at http://localhost:3000 shows request rate, latency and errors from Prometheus, plus Evidently drift and model performance from PostgreSQL. The dashboard, data sources and alert rules are code in [monitoring/grafana](monitoring/grafana). [How to run the demo and how drift is measured](docs/monitoring.md).
 
-**Normal traffic.** Unseen bookings from the held-out period: only 0–5% of features drift, the data stays **STABLE** and ROC AUC stays around 0.82, close to the offline 0.804.
+**Normal traffic.** In this capture, Grafana shows **STABLE**, **5%** of features in drift and a live ROC AUC of **0.821**. All three alert rules are normal.
 
 ![Grafana dashboard during normal traffic](docs/images/grafana-normal.png)
 
-**Drift turned on.** `TRAFFIC_MODE=drift docker compose up -d traffic-simulator` switches to long-lead, higher-priced travel-agency bookings. Roughly half the features drift, the **Input drift detected** alert fires, and ROC AUC falls below 0.72.
+**Drift turned on.** The simulator changes the booking mix. In this capture, **50%** of features are in drift and live ROC AUC is **0.694**. The input-drift and low-AUC alerts are firing, while the API error-rate rule remains normal.
 
 ![Grafana dashboard showing the drift alert](docs/images/grafana-drift-alert.png)
 
-## Final team check
+## Team workflow on GitHub
 
-Use one public GitHub repository. For each change, open a feature PR with what changed and how it was tested. Each member authors a PR and reviews another member's PR with a substantive comment. Wait for approval and green checks, then merge with a merge commit or rebase. Keep local credentials in an ignored `.env` and CI credentials in GitHub Actions secrets.
+Team members submit work through feature branches and pull requests. A teammate reviews the changes and leaves specific feedback. After approval and successful checks, merge with a merge commit or rebase. Keep local credentials in an ignored `.env` file and CI credentials in GitHub Actions secrets. [Pull requests](https://github.com/LoganJiangCa/Insy684-Mlops-Project/pulls?q=is%3Apr) · [Original INSY 674 modeling project](https://github.com/LoganJiangCa/Hotel-Cancellation-Prediction)
 
-To demonstrate the full stack, submit the sample in the browser and find its request ID in PostgreSQL. Then open Grafana at http://localhost:3000 during normal traffic, run `TRAFFIC_MODE=drift docker compose up -d traffic-simulator`, and show the drift alert firing. The screenshots above were taken this way by the Monitoring workflow.
+## End-to-end workflow
 
-[Original INSY 674 modeling project](https://github.com/LoganJiangCa/Hotel-Cancellation-Prediction)
+1. **Start and train.** Run `docker compose up -d --build`. Prefect reads the bookings, splits them by arrival date and trains the two classifiers. MLflow registers the ensemble, and training passes the verified model version to the API.
+2. **Score a booking.** A hotel employee submits the form. FastAPI returns a probability and a follow-up flag and records the prediction in PostgreSQL. The employee sees the result on the webpage.
+3. **Measure performance.** The simulator also sends bookings through the API and attaches their known outcomes to the prediction records. Evidently compares recent bookings with reference data and scores predictions against those outcomes. Prometheus collects API request, latency and error metrics.
+4. **Observe the change.** Open Grafana under normal traffic, then switch the simulator to drift mode. The dashboard shows which booking features changed, how model quality responded and which alert rules fired. [Demo instructions](docs/monitoring.md#run-the-demo)

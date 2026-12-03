@@ -13,11 +13,11 @@
   "timezone": "browser",
   "refresh": "5s",
   "schemaVersion": 41,
-  "version": 1,
+  "version": 2,
   "fiscalYearStartMonth": 0,
   "liveNow": false,
   "time": {
-    "from": "now-15m",
+    "from": "now-5m",
     "to": "now"
   },
   "timepicker": {
@@ -55,7 +55,7 @@
         },
         "enable": true,
         "hide": false,
-        "iconColor": "#FF9830",
+        "iconColor": "#F2B86B",
         "target": {
           "refId": "Anno",
           "datasource": {
@@ -72,19 +72,35 @@
   },
   "panels": [
     {
+      "id": 19,
+      "type": "text",
+      "title": "",
+      "transparent": true,
+      "options": {
+        "mode": "markdown",
+        "content": "## Hotel cancellation monitoring\nBooking mix and model quality across the latest scored reservations."
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
       "id": 1,
       "type": "stat",
-      "title": "Traffic mode",
+      "title": "Simulated traffic",
       "description": "Mode of the traffic simulator, set with TRAFFIC_MODE when it starts.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "hotel-postgres"
       },
       "gridPos": {
-        "h": 5,
-        "w": 3,
+        "h": 3,
+        "w": 6,
         "x": 0,
-        "y": 0
+        "y": 3
       },
       "targets": [
         {
@@ -120,12 +136,12 @@
               "options": {
                 "normal": {
                   "text": "NORMAL",
-                  "color": "#73BF69",
+                  "color": "#85ACFA",
                   "index": 0
                 },
                 "drift": {
                   "text": "DRIFT ON",
-                  "color": "#FF9830",
+                  "color": "#F2B86B",
                   "index": 1
                 }
               }
@@ -142,7 +158,7 @@
           "fields": "/^mode$/",
           "values": false
         },
-        "colorMode": "background",
+        "colorMode": "value",
         "graphMode": "none",
         "textMode": "value",
         "justifyMode": "center",
@@ -154,17 +170,17 @@
     {
       "id": 2,
       "type": "stat",
-      "title": "Data drift status",
+      "title": "Input data status",
       "description": "Evidently verdict on the latest window of 500 predictions: drift when at least 30% of the 22 booking features drift.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "hotel-postgres"
       },
       "gridPos": {
-        "h": 5,
-        "w": 4,
-        "x": 3,
-        "y": 0
+        "h": 3,
+        "w": 6,
+        "x": 6,
+        "y": 3
       },
       "targets": [
         {
@@ -200,12 +216,12 @@
               "options": {
                 "0": {
                   "text": "STABLE",
-                  "color": "#73BF69",
+                  "color": "#68D5BF",
                   "index": 0
                 },
                 "1": {
                   "text": "DRIFT DETECTED",
-                  "color": "#F2495C",
+                  "color": "#FF8376",
                   "index": 1
                 }
               }
@@ -222,7 +238,7 @@
           "fields": "",
           "values": false
         },
-        "colorMode": "background",
+        "colorMode": "value",
         "graphMode": "none",
         "textMode": "value",
         "justifyMode": "center",
@@ -234,17 +250,17 @@
     {
       "id": 3,
       "type": "stat",
-      "title": "Drifted features",
+      "title": "Features in drift \u00b7 30% threshold",
       "description": "Share of the 22 input features whose distribution moved past Evidently's 0.1 distance threshold. Alert at 30%.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "hotel-postgres"
       },
       "gridPos": {
-        "h": 5,
-        "w": 3,
-        "x": 7,
-        "y": 0
+        "h": 3,
+        "w": 6,
+        "x": 12,
+        "y": 3
       },
       "targets": [
         {
@@ -269,15 +285,11 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "#73BF69",
+                "color": "#68D5BF",
                 "value": null
               },
               {
-                "color": "#FF9830",
-                "value": 0.15
-              },
-              {
-                "color": "#F2495C",
+                "color": "#FF8376",
                 "value": 0.3
               }
             ]
@@ -296,7 +308,7 @@
           "values": false
         },
         "colorMode": "value",
-        "graphMode": "area",
+        "graphMode": "none",
         "textMode": "value",
         "justifyMode": "center",
         "orientation": "auto",
@@ -307,17 +319,17 @@
     {
       "id": 4,
       "type": "stat",
-      "title": "Live ROC AUC",
+      "title": "Live ROC AUC \u00b7 0.72 floor",
       "description": "Evidently ROC AUC on the latest window, scored against the real outcomes. Offline test AUC: 0.804. Alert below 0.72.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "hotel-postgres"
       },
       "gridPos": {
-        "h": 5,
-        "w": 4,
-        "x": 10,
-        "y": 0
+        "h": 3,
+        "w": 6,
+        "x": 18,
+        "y": 3
       },
       "targets": [
         {
@@ -342,16 +354,12 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "#F2495C",
+                "color": "#FF8376",
                 "value": null
               },
               {
-                "color": "#FF9830",
+                "color": "#68D5BF",
                 "value": 0.72
-              },
-              {
-                "color": "#73BF69",
-                "value": 0.78
               }
             ]
           },
@@ -369,253 +377,26 @@
           "values": false
         },
         "colorMode": "value",
-        "graphMode": "area",
+        "graphMode": "none",
         "textMode": "value",
         "justifyMode": "center",
         "orientation": "auto",
         "wideLayout": true,
         "showPercentChange": false
       }
-    },
-    {
-      "id": 5,
-      "type": "stat",
-      "title": "Requests / s",
-      "description": "POST /predict requests per second, from the API's Prometheus metrics.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "hotel-prometheus"
-      },
-      "gridPos": {
-        "h": 5,
-        "w": 4,
-        "x": 14,
-        "y": 0
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "hotel-prometheus"
-          },
-          "expr": "sum(rate(http_requests_total{path=\"/predict\"}[$__rate_interval]))",
-          "legendFormat": "Requests / s",
-          "range": true,
-          "instant": false,
-          "editorMode": "code"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "reqps",
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "#5794F2",
-                "value": null
-              }
-            ]
-          },
-          "mappings": [],
-          "decimals": 1
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "area",
-        "textMode": "value",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "wideLayout": true,
-        "showPercentChange": false
-      }
-    },
-    {
-      "id": 6,
-      "type": "stat",
-      "title": "p95 latency",
-      "description": "95th percentile of whole-request time for POST /predict.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "hotel-prometheus"
-      },
-      "gridPos": {
-        "h": 5,
-        "w": 3,
-        "x": 18,
-        "y": 0
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "hotel-prometheus"
-          },
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{path=\"/predict\"}[$__rate_interval])))",
-          "legendFormat": "p95",
-          "range": true,
-          "instant": false,
-          "editorMode": "code"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "#73BF69",
-                "value": null
-              },
-              {
-                "color": "#FF9830",
-                "value": 0.25
-              },
-              {
-                "color": "#F2495C",
-                "value": 0.5
-              }
-            ]
-          },
-          "mappings": [],
-          "decimals": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "area",
-        "textMode": "value",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "wideLayout": true,
-        "showPercentChange": false
-      }
-    },
-    {
-      "id": 7,
-      "type": "stat",
-      "title": "Error rate",
-      "description": "Share of POST /predict responses with status 400 or above. The simulator sends about 2% invalid bookings on purpose.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "hotel-prometheus"
-      },
-      "gridPos": {
-        "h": 5,
-        "w": 3,
-        "x": 21,
-        "y": 0
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "hotel-prometheus"
-          },
-          "expr": "sum(rate(http_errors_total{path=\"/predict\"}[1m])) / sum(rate(http_requests_total{path=\"/predict\"}[1m]))",
-          "legendFormat": "Errors",
-          "range": true,
-          "instant": false,
-          "editorMode": "code"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percentunit",
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "#73BF69",
-                "value": null
-              },
-              {
-                "color": "#FF9830",
-                "value": 0.03
-              },
-              {
-                "color": "#F2495C",
-                "value": 0.05
-              }
-            ]
-          },
-          "mappings": [],
-          "decimals": 1
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "colorMode": "value",
-        "graphMode": "area",
-        "textMode": "value",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "wideLayout": true,
-        "showPercentChange": false
-      }
-    },
-    {
-      "id": 8,
-      "type": "row",
-      "title": "Model quality \u00b7 Evidently drift and performance",
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 5
-      },
-      "panels": []
     },
     {
       "id": 9,
       "type": "timeseries",
-      "title": "Input drift \u00b7 share of drifted features",
-      "description": "Each point is one Evidently report on the latest 500 predictions, compared with held-out reference bookings. The red zone (30%+) triggers the drift alert. Orange markers show traffic mode changes.",
+      "title": "Input drift over time \u00b7 30% alert threshold",
+      "description": "Share of booking features in drift. The dashed horizontal line marks 30%. Vertical event markers show changes in simulated traffic.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "hotel-postgres"
       },
       "gridPos": {
-        "h": 9,
-        "w": 12,
+        "h": 8,
+        "w": 15,
         "x": 0,
         "y": 6
       },
@@ -640,13 +421,13 @@
           },
           "custom": {
             "drawStyle": "line",
-            "lineInterpolation": "smooth",
-            "lineWidth": 2,
-            "fillOpacity": 25,
-            "gradientMode": "opacity",
-            "showPoints": "never",
+            "lineInterpolation": "linear",
+            "lineWidth": 3,
+            "fillOpacity": 8,
+            "gradientMode": "none",
+            "showPoints": "auto",
             "pointSize": 4,
-            "spanNulls": true,
+            "spanNulls": false,
             "stacking": {
               "mode": "none",
               "group": "A"
@@ -670,8 +451,9 @@
               "type": "linear"
             },
             "thresholdsStyle": {
-              "mode": "dashed+area"
-            }
+              "mode": "dashed"
+            },
+            "axisSoftMax": 0.5
           },
           "thresholds": {
             "mode": "absolute",
@@ -681,14 +463,13 @@
                 "value": null
               },
               {
-                "color": "#F2495C",
+                "color": "#FF8376",
                 "value": 0.3
               }
             ]
           },
           "mappings": [],
           "min": 0,
-          "max": 1,
           "decimals": 0
         },
         "overrides": [
@@ -702,7 +483,7 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#B877D9"
+                  "fixedColor": "#68D5BF"
                 }
               }
             ]
@@ -713,7 +494,7 @@
         "legend": {
           "displayMode": "list",
           "placement": "bottom",
-          "showLegend": true,
+          "showLegend": false,
           "calcs": [
             "lastNotNull",
             "max"
@@ -727,19 +508,65 @@
       }
     },
     {
+      "id": 13,
+      "type": "alertlist",
+      "title": "Alert rules",
+      "gridPos": {
+        "h": 8,
+        "w": 9,
+        "x": 15,
+        "y": 6
+      },
+      "description": "Live states for the input drift, ROC AUC and API error rules.",
+      "options": {
+        "viewMode": "list",
+        "groupMode": "default",
+        "groupBy": [],
+        "maxItems": 10,
+        "sortOrder": 1,
+        "dashboardAlerts": true,
+        "alertName": "",
+        "alertInstanceLabelFilter": "",
+        "datasource": "",
+        "folder": null,
+        "showInstances": false,
+        "stateFilter": {
+          "firing": true,
+          "pending": true,
+          "noData": true,
+          "normal": true,
+          "error": true,
+          "recovering": true
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "row",
+      "title": "Model diagnostics",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 14
+      },
+      "panels": []
+    },
+    {
       "id": 10,
       "type": "timeseries",
-      "title": "Model performance on known outcomes",
-      "description": "Evidently classification metrics on predictions whose real outcome is known, using the API's 45% follow-up rule. The dashed grey line is the model's offline test ROC AUC; the red zone (below 0.72) triggers the performance alert.",
+      "title": "Model performance",
+      "description": "Scores use bookings with known outcomes. The dashed line marks the offline test ROC AUC of 0.804. The 0.72 alert applies to live ROC AUC.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "hotel-postgres"
       },
       "gridPos": {
         "h": 9,
-        "w": 12,
-        "x": 12,
-        "y": 6
+        "w": 9,
+        "x": 0,
+        "y": 15
       },
       "targets": [
         {
@@ -762,13 +589,13 @@
           },
           "custom": {
             "drawStyle": "line",
-            "lineInterpolation": "smooth",
+            "lineInterpolation": "linear",
             "lineWidth": 2,
-            "fillOpacity": 6,
-            "gradientMode": "opacity",
+            "fillOpacity": 0,
+            "gradientMode": "none",
             "showPoints": "never",
             "pointSize": 4,
-            "spanNulls": true,
+            "spanNulls": false,
             "stacking": {
               "mode": "none",
               "group": "A"
@@ -792,8 +619,9 @@
               "type": "linear"
             },
             "thresholdsStyle": {
-              "mode": "dashed+area"
-            }
+              "mode": "off"
+            },
+            "axisSoftMin": 0.4
           },
           "thresholds": {
             "mode": "absolute",
@@ -809,7 +637,6 @@
             ]
           },
           "mappings": [],
-          "min": 0.4,
           "max": 1,
           "decimals": 3
         },
@@ -824,16 +651,12 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#73BF69"
+                  "fixedColor": "#68D5BF"
                 }
               },
               {
                 "id": "custom.lineWidth",
                 "value": 3
-              },
-              {
-                "id": "custom.fillOpacity",
-                "value": 15
               }
             ]
           },
@@ -847,7 +670,7 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#5794F2"
+                  "fixedColor": "#85ACFA"
                 }
               }
             ]
@@ -862,7 +685,7 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#FADE2A"
+                  "fixedColor": "#B19BEA"
                 }
               }
             ]
@@ -877,7 +700,7 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#FF9830"
+                  "fixedColor": "#F2B86B"
                 }
               }
             ]
@@ -892,26 +715,22 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#8E8E8E"
+                  "fixedColor": "#A5B3C3"
                 }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 1
               },
               {
                 "id": "custom.lineStyle",
                 "value": {
                   "fill": "dash",
                   "dash": [
-                    10,
-                    10
+                    6,
+                    6
                   ]
                 }
-              },
-              {
-                "id": "custom.fillOpacity",
-                "value": 0
-              },
-              {
-                "id": "custom.lineWidth",
-                "value": 1
               }
             ]
           }
@@ -922,9 +741,7 @@
           "displayMode": "list",
           "placement": "bottom",
           "showLegend": true,
-          "calcs": [
-            "lastNotNull"
-          ]
+          "calcs": []
         },
         "tooltip": {
           "mode": "multi",
@@ -936,18 +753,18 @@
     {
       "id": 11,
       "type": "bargauge",
-      "title": "Most drifted features \u00b7 latest report",
+      "title": "Most drifted features",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "hotel-postgres"
       },
       "gridPos": {
-        "h": 10,
-        "w": 8,
-        "x": 0,
+        "h": 9,
+        "w": 7,
+        "x": 9,
         "y": 15
       },
-      "description": "Evidently distance per feature in the latest report (Wasserstein for numbers, Jensen-Shannon for categories). Above 0.1 counts as drifted.",
+      "description": "Highest drift scores in the latest Evidently report. Numeric and categorical features use different distance measures. The feature threshold is 0.10.",
       "targets": [
         {
           "refId": "A",
@@ -965,9 +782,8 @@
         "defaults": {
           "displayName": "${__data.fields.feature}",
           "unit": "none",
-          "decimals": 2,
+          "decimals": 3,
           "min": 0,
-          "max": 1,
           "color": {
             "mode": "thresholds"
           },
@@ -975,15 +791,11 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "#73BF69",
+                "color": "#A5B3C3",
                 "value": null
               },
               {
-                "color": "#FF9830",
-                "value": 0.07
-              },
-              {
-                "color": "#F2495C",
+                "color": "#F2B86B",
                 "value": 0.1
               }
             ]
@@ -994,10 +806,10 @@
       },
       "options": {
         "orientation": "horizontal",
-        "displayMode": "gradient",
+        "displayMode": "basic",
         "valueMode": "color",
         "namePlacement": "left",
-        "showUnfilled": true,
+        "showUnfilled": false,
         "sizing": "auto",
         "minVizHeight": 16,
         "minVizWidth": 8,
@@ -1020,16 +832,16 @@
     {
       "id": 12,
       "type": "timeseries",
-      "title": "Cancellations \u00b7 predicted vs actual",
-      "description": "When the model is well calibrated, the blue line tracks the red one. A gap opening during drift means the model under- or over-estimates cancellations.",
+      "title": "Predicted and observed cancellations",
+      "description": "Compare actual cancellations, average predicted probability and the share flagged for follow-up among bookings with known outcomes.",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "hotel-postgres"
       },
       "gridPos": {
-        "h": 10,
+        "h": 9,
         "w": 8,
-        "x": 8,
+        "x": 16,
         "y": 15
       },
       "targets": [
@@ -1053,13 +865,13 @@
           },
           "custom": {
             "drawStyle": "line",
-            "lineInterpolation": "smooth",
+            "lineInterpolation": "linear",
             "lineWidth": 2,
-            "fillOpacity": 10,
-            "gradientMode": "opacity",
+            "fillOpacity": 0,
+            "gradientMode": "none",
             "showPoints": "never",
             "pointSize": 4,
-            "spanNulls": true,
+            "spanNulls": false,
             "stacking": {
               "mode": "none",
               "group": "A"
@@ -1111,8 +923,12 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#F2495C"
+                  "fixedColor": "#68D5BF"
                 }
+              },
+              {
+                "id": "displayName",
+                "value": "Actual"
               }
             ]
           },
@@ -1126,8 +942,12 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#5794F2"
+                  "fixedColor": "#85ACFA"
                 }
+              },
+              {
+                "id": "displayName",
+                "value": "Predicted"
               }
             ]
           },
@@ -1141,7 +961,21 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#FF9830"
+                  "fixedColor": "#B19BEA"
+                }
+              },
+              {
+                "id": "displayName",
+                "value": "Flagged"
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    6
+                  ]
                 }
               }
             ]
@@ -1153,9 +987,7 @@
           "displayMode": "list",
           "placement": "bottom",
           "showLegend": true,
-          "calcs": [
-            "lastNotNull"
-          ]
+          "calcs": []
         },
         "tooltip": {
           "mode": "multi",
@@ -1165,65 +997,234 @@
       }
     },
     {
-      "id": 13,
-      "type": "alertlist",
-      "title": "Alerts",
-      "gridPos": {
-        "h": 10,
-        "w": 8,
-        "x": 16,
-        "y": 15
-      },
-      "description": "Grafana alert rules provisioned from monitoring/grafana/provisioning/alerting/alerts.yml.",
-      "options": {
-        "viewMode": "list",
-        "groupMode": "default",
-        "groupBy": [],
-        "maxItems": 10,
-        "sortOrder": 1,
-        "dashboardAlerts": false,
-        "alertName": "",
-        "alertInstanceLabelFilter": "",
-        "datasource": "",
-        "folder": null,
-        "showInstances": false,
-        "stateFilter": {
-          "firing": true,
-          "pending": true,
-          "noData": true,
-          "normal": true,
-          "error": true,
-          "recovering": true
-        }
-      }
-    },
-    {
       "id": 14,
       "type": "row",
-      "title": "API health \u00b7 Prometheus",
+      "title": "Prediction API",
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 25
+        "y": 24
       },
       "panels": []
     },
     {
-      "id": 15,
-      "type": "timeseries",
-      "title": "Prediction requests by status",
-      "description": "Stacked request rate for POST /predict by HTTP status.",
+      "id": 5,
+      "type": "stat",
+      "title": "Prediction throughput",
+      "description": "POST /predict requests per second, from the API's Prometheus metrics.",
       "datasource": {
         "type": "prometheus",
         "uid": "hotel-prometheus"
       },
       "gridPos": {
-        "h": 8,
+        "h": 3,
+        "w": 8,
+        "x": 0,
+        "y": 25
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "hotel-prometheus"
+          },
+          "expr": "sum(rate(http_requests_total{path=\"/predict\"}[$__rate_interval]))",
+          "legendFormat": "Requests / s",
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#85ACFA",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Response time \u00b7 p95",
+      "description": "95th percentile of whole-request time for POST /predict.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "hotel-prometheus"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 8,
+        "x": 8,
+        "y": 25
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "hotel-prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{path=\"/predict\"}[$__rate_interval])))",
+          "legendFormat": "p95",
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#85ACFA",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Request error rate",
+      "description": "Share of POST /predict responses with status 400 or above. The simulator sends about 2% invalid bookings on purpose.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "hotel-prometheus"
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 8,
+        "x": 16,
+        "y": 25
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "hotel-prometheus"
+          },
+          "expr": "sum(rate(http_errors_total{path=\"/predict\"}[1m])) / sum(rate(http_requests_total{path=\"/predict\"}[1m]))",
+          "legendFormat": "Errors",
+          "range": true,
+          "instant": false,
+          "editorMode": "code"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#68D5BF",
+                "value": null
+              },
+              {
+                "color": "#FF8376",
+                "value": 0.05
+              }
+            ]
+          },
+          "mappings": [],
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "wideLayout": true,
+        "showPercentChange": false
+      }
+    },
+    {
+      "id": 15,
+      "type": "timeseries",
+      "title": "Prediction requests by HTTP status",
+      "description": "Prediction requests each second, grouped by HTTP status.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "hotel-prometheus"
+      },
+      "gridPos": {
+        "h": 7,
         "w": 12,
         "x": 0,
-        "y": 26
+        "y": 28
       },
       "targets": [
         {
@@ -1247,15 +1248,15 @@
           },
           "custom": {
             "drawStyle": "line",
-            "lineInterpolation": "smooth",
+            "lineInterpolation": "linear",
             "lineWidth": 2,
-            "fillOpacity": 30,
-            "gradientMode": "opacity",
+            "fillOpacity": 0,
+            "gradientMode": "none",
             "showPoints": "never",
             "pointSize": 4,
-            "spanNulls": true,
+            "spanNulls": false,
             "stacking": {
-              "mode": "normal",
+              "mode": "none",
               "group": "A"
             },
             "axisPlacement": "auto",
@@ -1290,7 +1291,8 @@
             ]
           },
           "mappings": [],
-          "decimals": 2
+          "decimals": 2,
+          "min": 0
         },
         "overrides": [
           {
@@ -1303,12 +1305,12 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#73BF69"
+                  "fixedColor": "#68D5BF"
                 }
               },
               {
                 "id": "displayName",
-                "value": "200 \u00b7 scored"
+                "value": "200 \u00b7 Scored"
               }
             ]
           },
@@ -1322,12 +1324,12 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#FF9830"
+                  "fixedColor": "#F2B86B"
                 }
               },
               {
                 "id": "displayName",
-                "value": "422 \u00b7 invalid booking"
+                "value": "422 \u00b7 Invalid booking"
               }
             ]
           },
@@ -1341,12 +1343,12 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#F2495C"
+                  "fixedColor": "#FF8376"
                 }
               },
               {
                 "id": "displayName",
-                "value": "500 \u00b7 model error"
+                "value": "500 \u00b7 Model error"
               }
             ]
           },
@@ -1360,12 +1362,12 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#B877D9"
+                  "fixedColor": "#B19BEA"
                 }
               },
               {
                 "id": "displayName",
-                "value": "503 \u00b7 database error"
+                "value": "503 \u00b7 Database error"
               }
             ]
           }
@@ -1376,10 +1378,7 @@
           "displayMode": "list",
           "placement": "bottom",
           "showLegend": true,
-          "calcs": [
-            "mean",
-            "lastNotNull"
-          ]
+          "calcs": []
         },
         "tooltip": {
           "mode": "multi",
@@ -1398,10 +1397,10 @@
         "uid": "hotel-prometheus"
       },
       "gridPos": {
-        "h": 8,
+        "h": 7,
         "w": 12,
         "x": 12,
-        "y": 26
+        "y": 28
       },
       "targets": [
         {
@@ -1449,13 +1448,13 @@
           },
           "custom": {
             "drawStyle": "line",
-            "lineInterpolation": "smooth",
+            "lineInterpolation": "linear",
             "lineWidth": 2,
-            "fillOpacity": 8,
-            "gradientMode": "opacity",
+            "fillOpacity": 0,
+            "gradientMode": "none",
             "showPoints": "never",
             "pointSize": 4,
-            "spanNulls": true,
+            "spanNulls": false,
             "stacking": {
               "mode": "none",
               "group": "A"
@@ -1505,7 +1504,7 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#73BF69"
+                  "fixedColor": "#A5B3C3"
                 }
               }
             ]
@@ -1520,8 +1519,12 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#FF9830"
+                  "fixedColor": "#68D5BF"
                 }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 3
               }
             ]
           },
@@ -1535,7 +1538,7 @@
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#F2495C"
+                  "fixedColor": "#85ACFA"
                 }
               }
             ]
@@ -1547,10 +1550,7 @@
           "displayMode": "list",
           "placement": "bottom",
           "showLegend": true,
-          "calcs": [
-            "mean",
-            "max"
-          ]
+          "calcs": []
         },
         "tooltip": {
           "mode": "multi",
@@ -1562,13 +1562,13 @@
     {
       "id": 17,
       "type": "row",
-      "title": "Latest predictions \u00b7 PostgreSQL",
+      "title": "Booking activity",
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 34
+        "y": 35
       },
       "panels": []
     },
@@ -1581,10 +1581,10 @@
         "uid": "hotel-postgres"
       },
       "gridPos": {
-        "h": 11,
+        "h": 9,
         "w": 24,
         "x": 0,
-        "y": 35
+        "y": 36
       },
       "description": "The 25 most recent rows of hotel_prediction_logs, with the real outcome the simulator recorded by request ID.",
       "targets": [
@@ -1672,44 +1672,8 @@
                 "value": 1
               },
               {
-                "id": "min",
-                "value": 0
-              },
-              {
-                "id": "max",
-                "value": 1
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "gauge",
-                  "mode": "gradient",
-                  "valueDisplayMode": "text"
-                }
-              },
-              {
-                "id": "thresholds",
-                "value": {
-                  "mode": "absolute",
-                  "steps": [
-                    {
-                      "color": "#73BF69",
-                      "value": null
-                    },
-                    {
-                      "color": "#FF9830",
-                      "value": 0.3
-                    },
-                    {
-                      "color": "#F2495C",
-                      "value": 0.45
-                    }
-                  ]
-                }
-              },
-              {
                 "id": "custom.width",
-                "value": 240
+                "value": 180
               }
             ]
           },
@@ -1727,12 +1691,12 @@
                     "options": {
                       "true": {
                         "text": "Yes",
-                        "color": "#FF9830",
+                        "color": "#F2B86B",
                         "index": 0
                       },
                       "false": {
                         "text": "No",
-                        "color": "#8E8E8E",
+                        "color": "#A5B3C3",
                         "index": 1
                       }
                     }
@@ -1761,12 +1725,10 @@
                     "options": {
                       "1": {
                         "text": "Canceled",
-                        "color": "#F2495C",
                         "index": 0
                       },
                       "0": {
                         "text": "Kept",
-                        "color": "#73BF69",
                         "index": 1
                       }
                     }
@@ -1776,8 +1738,7 @@
                     "options": {
                       "match": "null",
                       "result": {
-                        "text": "pending",
-                        "color": "#8E8E8E",
+                        "text": "Pending",
                         "index": 2
                       }
                     }
@@ -1787,7 +1748,7 @@
               {
                 "id": "custom.cellOptions",
                 "value": {
-                  "type": "color-text"
+                  "type": "auto"
                 }
               }
             ]

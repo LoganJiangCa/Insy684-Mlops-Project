@@ -7,11 +7,11 @@ import sys
 
 from playwright.sync_api import sync_playwright
 
-URL = "http://localhost:3000/d/hotel-monitoring/?orgId=1&kiosk&from=now-15m&to=now&refresh=5s"
+URL = "http://localhost:3000/d/hotel-monitoring/?orgId=1&kiosk&from=now-3m&to=now&refresh=5s"
 
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch()
-    page = browser.new_page(viewport={"width": 1920, "height": 1700}, device_scale_factor=1)
+    page = browser.new_page(viewport={"width": 1440, "height": 1700}, device_scale_factor=1)
     page.goto(URL, wait_until="load", timeout=60_000)
     page.wait_for_timeout(25_000)  # Let every panel finish querying and drawing.
     page.screenshot(path=sys.argv[1], full_page=True)
