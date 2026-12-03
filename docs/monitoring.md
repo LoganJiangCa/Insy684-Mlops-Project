@@ -44,7 +44,7 @@ TRAFFIC_MODE=drift docker compose up -d traffic-simulator
 $env:TRAFFIC_MODE = "drift"; docker compose up -d traffic-simulator
 ```
 
-An orange marker appears on the charts. Within about two minutes, drifted features climb past 30%, the status turns **DRIFT DETECTED**, and **Input drift detected** fires in the Alerts panel. ROC AUC falls toward 0.69 and **Model ROC AUC below 0.72** fires as well. Take the second screenshot.
+An orange marker appears on the charts. Within about two minutes, drifted features climb past 30%, the status turns **DRIFT DETECTED**, and **Input drift detected** fires in the **Alert rules** panel. ROC AUC falls toward 0.69 and **Model ROC AUC below 0.72** fires as well. Take the second screenshot.
 
 **3. Back to normal.**
 
@@ -116,10 +116,10 @@ Everything Grafana shows is provisioned from the repository; nothing is clicked 
 
 **Dashboard sections**
 
-- **Headline tiles:** traffic mode, Evidently drift status, share of drifted features, live ROC AUC, requests per second, p95 latency and error rate.
-- **Model quality:** drift share over time with the 30% alert zone and traffic-mode markers; ROC AUC, F1, precision and recall against the offline test AUC of 0.804; the most drifted features in the latest report; predicted vs actual cancellation rates; and the live alert list.
-- **API health:** request rate by status (scored, invalid, model error, database error) and p50/p95/p99 latency. It uses the existing `http_requests_total`, `http_errors_total` and `http_request_duration_seconds` metrics filtered to `path="/predict"`.
-- **Latest predictions:** the 25 newest rows of `hotel_prediction_logs`, with each booking's probability gauge, follow-up flag and real outcome.
+- **Overview** — Read the simulator mode, observed drift status, share of drifted features and live ROC AUC across the top. The input-drift trend sits beside all three alert rules. A dashed horizontal line marks 30% drift.
+- **Model diagnostics** — Compare the live and offline ROC AUC, identify which booking features shifted, and compare predicted and observed cancellations.
+- **Prediction API** — Check throughput, p95 response time and error rate, then use the charts to inspect HTTP status codes and latency percentiles.
+- **Booking activity** — Inspect the last 25 predictions, including the cancellation probability, follow-up decision and actual outcome.
 
 **Alerts**, evaluated every 10 seconds:
 
