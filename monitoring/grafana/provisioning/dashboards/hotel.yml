@@ -1,0 +1,9 @@
+apiVersion: 1
+
+providers:
+  - name: Hotel project
+    orgId: 1
+    folder: Hotel monitoring
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

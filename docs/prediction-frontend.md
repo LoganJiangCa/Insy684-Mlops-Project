@@ -8,7 +8,6 @@
    git clone https://github.com/LoganJiangCa/Insy684-Mlops-Project.git
    cd Insy684-Mlops-Project
    git fetch origin
-   git switch feature/prediction-frontend
    git pull --ff-only
    ```
 3. Copy the example configuration if you do not already have a local .env:
@@ -40,5 +39,5 @@ The default Compose file keeps the existing services and volumes, adds a model-v
 
 - Logan: add the frontend image to the existing publish workflow with repository root context and Dockerfile frontend/Dockerfile. Existing training and API CI are unchanged.
 - Dario: the same-origin proxy calls the existing POST /predict and GET /health contract; no API changes are necessary.
-- Asad: add simulator, Evidently, Prometheus and Grafana services and required volumes to the default docker-compose.yml once those components exist. Use api:8000, postgres:5432 and the existing DATABASE_URL inside Compose; depend on api health / postgres health. Prometheus scrapes api:8000/metrics. Mount dashboard and datasource provisioning, use postgres and Prometheus service names, and expose Grafana on a local port such as 3000. Do not change the 22-field request or API metric names. Configure simulator to start in normal mode, with an explicit drift switch. Verify default startup, normal traffic, drift alert and the two required screenshots. The monitoring implementation is not yet present on the traffic-simulator branch; these are integration requirements, not a claim that monitoring already runs.
+- Monitoring uses the same API and database. See the [normal and drift demo](../README.md#run-the-monitoring-demo) for the Compose commands and Grafana dashboard.
 - Team: review the PR, wait for green CI, then merge. Do not merge until the full integration checks are complete. Antonin still needs to personally review a teammate's open PR if the course requires individually attributed review.

@@ -17,15 +17,13 @@ The prediction demo runs on `main`. In the Linux integration test, the booking f
 
 | Owner | Remaining work | How to check it |
 | --- | --- | --- |
-| **Asad Nadeem** · Traffic and monitoring | Send held-out bookings to `POST /predict`, first with a normal mix and then with drift. Use Evidently to measure input drift and model performance against known outcomes. Save the results in PostgreSQL and configure Prometheus to scrape `api:8000/metrics`. | One Grafana dashboard shows request rate, latency, errors, drift and model performance. Trigger one drift alert, commit the dashboard configuration and add two README screenshots (normal traffic and drift with the alert). |
-| **Antonin Laferrière-Mailfait and Asad** · Final Compose integration | Once Asad’s services are ready, add them to the existing default Compose file. | Start the prediction and monitoring services together with `docker compose up` and stop them with `docker compose down`. |
 | **Logan Jiang** · Frontend image publishing | Connect the existing frontend Dockerfile to the GHCR publishing workflow. The current frontend workflow builds and tests the image. | After a merge to `main`, verify the frontend publish job succeeds alongside the training and API publish jobs. |
 
-**Monitoring handoff.** Dario’s API is ready for Asad to use. Match each held-out booking’s known outcome to its saved prediction using the returned `request_id` and the `true_label` column in `hotel_prediction_logs`. [Database and metrics guide](docs/model-api.md#database-and-metrics-for-asad)
+The monitoring implementation is on the shared `feature/traffic-simulator` branch. The [monitoring demo](#run-the-monitoring-demo) uses Dario’s prediction endpoint, PostgreSQL log and API metrics. [Database and metrics guide](docs/model-api.md#database-and-metrics-for-asad)
 
 ## Run the hotel model today
 
-1. Start Docker and open the repository root on `main`. For a first run, copy `.env.example` to `.env`. Set `POSTGRES_PASSWORD` and put the same password in `DATABASE_URL`. If you already have a local `.env`, use its existing database credentials. Default Compose picks up the model version from training automatically.
+1. Start Docker and open the repository root in the checkout you want to run. For a first run, copy `.env.example` to `.env`. Set `POSTGRES_PASSWORD` and put the same password in `DATABASE_URL`. If you already have a local `.env`, use its existing database credentials. Default Compose picks up the model version from training automatically.
 2. Run `docker compose up -d --build`. The first start trains and registers the model. To see progress, run `docker compose logs -f training`. Training should exit with code 0. `Ctrl+C` leaves the log viewer.
 3. Open the [booking form](http://localhost:8080) and click **Predict cancellation**. The sample gives **12.6%** with the Linux reference model. Change a booking field and submit again to get a new prediction. The API saves each successful prediction in PostgreSQL. [API and database instructions](docs/model-api.md)
 4. Open [MLflow](http://localhost:5000) to compare the runs in **Experiments → Hotel-Cancellation-Prediction** or inspect **Models → hotel-cancellation**. When finished, run `docker compose down`. The named volumes retain the registry and prediction records.
@@ -33,6 +31,16 @@ The prediction demo runs on `main`. In the Linux integration test, the booking f
 To run training alone, use `docker compose -f compose.training.yml up -d --build` and stop it with `docker compose -f compose.training.yml down`. To run the training unit tests locally, install the model dependencies with `python -m pip install -r requirements-model.txt`, then run `python -m unittest discover -s tests -v`.
 
 **Find the checks on GitHub.** Open **Actions**, select a workflow, then a run and its job. Choose **CI → Unit tests** for training checks, **Model API → container-integration** for the API and database, or **Prediction frontend → stack** for the full prediction path. The successful `main` publish jobs push `/training` and `/model-api` to `ghcr.io/loganjiangca/insy684-mlops-project` with the commit SHA and `latest` tags.
+
+## Run the monitoring demo
+
+Use the same local `.env` and Docker Compose project as the booking form. Start the stack with `docker compose up -d --build` and open [the Grafana dashboard](http://localhost:3000/d/hotel-monitoring/hotel-booking-monitoring). The username is `admin`. On first start Grafana uses `GRAFANA_ADMIN_PASSWORD` if set, or your local `POSTGRES_PASSWORD`. The simulator initializes its results table on startup. Run the two batches separately so you can see each alert state.
+
+1. Run `docker compose run --rm --no-deps simulator normal`. This sends ordinary held-out reservations through the real API. Wait for the dashboard to show **No drift**.
+2. Run `docker compose run --rm --no-deps simulator drift`. This sends actual held-out reservations with unusually long booking lead times. The drift panel changes and the **Booking lead time drift** alert fires after Grafana evaluates the batch. A new normal batch clears the alert.
+3. Stop the stack with `docker compose down`. Its named volumes retain the model, predictions and monitoring history.
+
+The simulator uses the returned request IDs to attach the known cancellation outcomes to the saved predictions. Evidently compares booking lead times to a separate reference sample and measures classification accuracy. PostgreSQL stores each batch result. Prometheus scrapes request count, duration and errors from `api:8000/metrics`. Grafana reads both sources. In GitHub, open **Actions → Monitoring** to find the end-to-end check and its two dashboard screenshots.
 
 ## Shared booking for the API, form and simulator
 
@@ -85,7 +93,7 @@ flowchart TD
     A -->|"Save booking and prediction"| P["PostgreSQL"]
 ```
 
-**Planned monitoring.** The API already exposes `/metrics` and saves predictions. The simulator, metrics collection, dashboard and alert below are the remaining integration work.
+**Monitoring in Docker Compose.** The simulator sends bookings to the same API as the form. Grafana displays API traffic and the persisted batch results.
 
 ```mermaid
 flowchart TD

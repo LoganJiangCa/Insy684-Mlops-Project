@@ -1,0 +1,58 @@
+name: Monitoring
+
+on:
+  push:
+    branches: [feature/traffic-simulator, main]
+  pull_request:
+    paths:
+      - 'monitoring/**'
+      - 'docker-compose.yml'
+      - 'integration/check_monitoring.py'
+      - '.github/workflows/monitoring.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  monitoring:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      POSTGRES_PASSWORD: disposable-ci-password
+      DATABASE_URL: postgresql+psycopg://mlops:disposable-ci-password@postgres:5432/mlops
+      GRAFANA_ADMIN_PASSWORD: disposable-dashboard-password
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Start the local prediction and monitoring services
+        run: docker compose up -d --build --wait --wait-timeout 1500 frontend grafana prometheus
+      - name: Install the screenshot browser
+        run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install chromium
+      - name: Check the normal batch and the drift alert
+        run: python integration/check_monitoring.py
+      - name: Save the two Grafana screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: monitoring-dashboard-screenshots
+          path: monitoring-evidence/*.png
+          if-no-files-found: error
+      - if: failure()
+        run: docker compose logs --tail=60
+      - if: always()
+        run: docker compose down -v
+
+  publish-simulator:
+    needs: monitoring
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/publish.yml
+    with:
+      image: simulator
+      dockerfile: monitoring/Dockerfile
