@@ -12,16 +12,17 @@ The prediction demo runs on `main`. In the Linux integration test, the booking f
 | Tests and image publishing · Logan | Eight unit tests cover validation and model behavior. A Docker test trains and reloads the registered model. GitHub Actions publishes the training and API images to GitHub Container Registry (GHCR). | [Unit tests](https://github.com/LoganJiangCa/Insy684-Mlops-Project/actions/runs/47005239119/job/143908466636) · [Training image](https://github.com/LoganJiangCa/Insy684-Mlops-Project/actions/runs/47005239119/job/143909857357) · [API image](https://github.com/LoganJiangCa/Insy684-Mlops-Project/actions/runs/47005238857/job/143909990641) |
 | Hotel prediction API · Dario | FastAPI accepts 22 booking fields, scores the reservation with the registered model and saves the prediction in PostgreSQL. `/metrics` exposes request counts, latency and errors. | [Merged PR #14](https://github.com/LoganJiangCa/Insy684-Mlops-Project/pull/14) · [API and database integration test](https://github.com/LoganJiangCa/Insy684-Mlops-Project/actions/runs/47005238857/job/143908466587) |
 | Booking form and core Docker Compose · Antonin | The editable form calls the API and displays the cancellation probability. Compose starts MLflow, training, PostgreSQL, the API and the frontend together. | [Merged PR #15](https://github.com/LoganJiangCa/Insy684-Mlops-Project/pull/15) · [Default Compose file](docker-compose.yml) |
+| Traffic and monitoring · Asad | A simulator sends unseen held-out bookings to `POST /predict` in normal or drift mode and records each real outcome by `request_id`. Evidently measures input drift and model performance every 15 seconds and saves both in PostgreSQL. Prometheus scrapes the API metrics. Grafana provisions one dashboard and three alerts from code. All four services join the default Compose file. | [Monitoring guide](docs/monitoring.md) · [Dashboard screenshots](#monitoring-dashboard) · [Monitoring workflow](.github/workflows/monitoring.yml) |
 
 ## Team deliverables in integration order
 
 | Owner | Remaining work | How to check it |
 | --- | --- | --- |
-| **Asad Nadeem** · Traffic and monitoring | Send held-out bookings to `POST /predict`, first with a normal mix and then with drift. Use Evidently to measure input drift and model performance against known outcomes. Save the results in PostgreSQL and configure Prometheus to scrape `api:8000/metrics`. | One Grafana dashboard shows request rate, latency, errors, drift and model performance. Trigger one drift alert, commit the dashboard configuration and add two README screenshots (normal traffic and drift with the alert). |
-| **Antonin Laferrière-Mailfait and Asad** · Final Compose integration | Once Asad’s services are ready, add them to the existing default Compose file. | Start the prediction and monitoring services together with `docker compose up` and stop them with `docker compose down`. |
+| **Asad Nadeem** · Traffic and monitoring | Done: simulator, Evidently drift and performance reports in PostgreSQL, Prometheus scraping `api:8000/metrics`, and the Grafana dashboard and alerts. [Monitoring guide](docs/monitoring.md) | Open http://localhost:3000, run `TRAFFIC_MODE=drift docker compose up -d traffic-simulator`, and watch **Input drift detected** fire. The two screenshots are under [Monitoring dashboard](#monitoring-dashboard). |
+| **Antonin Laferrière-Mailfait and Asad** · Final Compose integration | Done: `traffic-simulator`, `drift-monitor`, `prometheus` and `grafana` are in the default Compose file. | `docker compose up -d --build` starts the prediction and monitoring services together; `docker compose down` stops them. |
 | **Logan Jiang** · Frontend image publishing | Connect the existing frontend Dockerfile to the GHCR publishing workflow. The current frontend workflow builds and tests the image. | After a merge to `main`, verify the frontend publish job succeeds alongside the training and API publish jobs. |
 
-**Monitoring handoff.** Dario’s API is ready for Asad to use. Match each held-out booking’s known outcome to its saved prediction using the returned `request_id` and the `true_label` column in `hotel_prediction_logs`. [Database and metrics guide](docs/model-api.md#database-and-metrics-for-asad)
+**Monitoring.** The simulator matches each held-out booking’s known outcome to its saved prediction using the returned `request_id` and the `true_label` column in `hotel_prediction_logs`. [Database and metrics guide](docs/model-api.md#database-and-metrics-for-asad) · [Monitoring guide](docs/monitoring.md)
 
 ## Run the hotel model today
 
@@ -85,7 +86,7 @@ flowchart TD
     A -->|"Save booking and prediction"| P["PostgreSQL"]
 ```
 
-**Planned monitoring.** The API already exposes `/metrics` and saves predictions. The simulator, metrics collection, dashboard and alert below are the remaining integration work.
+**Monitoring.** The simulator sends normal or drifted traffic, Evidently writes drift and performance reports to PostgreSQL, Prometheus scrapes `/metrics`, and Grafana shows both and raises the alerts. [Monitoring guide](docs/monitoring.md)
 
 ```mermaid
 flowchart TD
@@ -99,10 +100,22 @@ flowchart TD
     G -->|"Drift and performance"| P
 ```
 
+## Monitoring dashboard
+
+One Grafana dashboard at http://localhost:3000 shows request rate, latency and errors from Prometheus, plus Evidently drift and model performance from PostgreSQL. The dashboard, data sources and alert rules are code in [monitoring/grafana](monitoring/grafana). [How to run the demo and how drift is measured](docs/monitoring.md).
+
+**Normal traffic.** Unseen bookings from the held-out period: only 0–5% of features drift, the data stays **STABLE** and ROC AUC stays around 0.82, close to the offline 0.804.
+
+![Grafana dashboard during normal traffic](docs/images/grafana-normal.png)
+
+**Drift turned on.** `TRAFFIC_MODE=drift docker compose up -d traffic-simulator` switches to long-lead, higher-priced travel-agency bookings. Roughly half the features drift, the **Input drift detected** alert fires, and ROC AUC falls below 0.72.
+
+![Grafana dashboard showing the drift alert](docs/images/grafana-drift-alert.png)
+
 ## Final team check
 
 Use one public GitHub repository. For each change, open a feature PR with what changed and how it was tested. Each member authors a PR and reviews another member's PR with a substantive comment. Wait for approval and green checks, then merge with a merge commit or rebase. Keep local credentials in an ignored `.env` and CI credentials in GitHub Actions secrets.
 
-To demonstrate the core stack, submit the sample in the browser and find its request ID in PostgreSQL. Once monitoring is merged, run normal traffic, switch on drift, and capture the Grafana dashboard before and after the alert. Add both screenshots and the commands used here.
+To demonstrate the full stack, submit the sample in the browser and find its request ID in PostgreSQL. Then open Grafana at http://localhost:3000 during normal traffic, run `TRAFFIC_MODE=drift docker compose up -d traffic-simulator`, and show the drift alert firing. The screenshots above were taken this way by the Monitoring workflow.
 
 [Original INSY 674 modeling project](https://github.com/LoganJiangCa/Hotel-Cancellation-Prediction)
