@@ -5,6 +5,7 @@ import subprocess
 import time
 from pathlib import Path
 
+from playwright.sync_api import Error as BrowserError
 from playwright.sync_api import sync_playwright
 
 GRAFANA = "http://localhost:3000"
@@ -58,15 +59,28 @@ def main():
         page = browser.new_page(viewport={"width": 1500, "height": 1000}, device_scale_factor=1)
         login = page.request.post(f"{GRAFANA}/login", data={"user": "admin", "password": password})
         assert login.ok, f"Grafana login failed: HTTP {login.status}"
+        user = page.request.get(GRAFANA + "/api/user")
+        assert user.ok and user.json().get("login") == "admin", "Browser login did not establish a session"
+        dashboard = page.request.get(GRAFANA + "/api/dashboards/uid/hotel-monitoring")
+        assert dashboard.ok, f"Dashboard provisioning failed: HTTP {dashboard.status}"
+        page.on("pageerror", lambda error: print(f"Grafana browser error: {error}", flush=True))
         count = 0
+        capture_errors = []
         for mode, state, panel_value in [("normal", "inactive", "No drift"), ("drift", "firing", "Drift detected")]:
             count += run_batch(mode)
             wait_for_metrics(page.request, {"Authorization": f"Basic {encoded}"}, state, count)
             page.goto(GRAFANA + DASHBOARD)
-            page.get_by_text(panel_value, exact=True).first.wait_for(timeout=90000)
-            if mode == "drift":
-                page.get_by_text(ALERT, exact=False).first.wait_for(timeout=90000)
-            page.screenshot(path=output / f"{mode}.png")
+            try:
+                page.get_by_text(panel_value, exact=True).filter(visible=True).first.wait_for(timeout=35000)
+                if mode == "drift":
+                    page.get_by_text(ALERT, exact=False).filter(visible=True).first.wait_for(timeout=35000)
+                page.screenshot(path=output / f"{mode}.png")
+            except BrowserError as error:
+                print(f"Dashboard at {page.url}: {page.locator('body').inner_text()[:2800]}", flush=True)
+                page.screenshot(path=output / f"debug-{mode}.png")
+                capture_errors.append(f"{mode}: {error}")
+        if capture_errors:
+            raise AssertionError("\n".join(capture_errors))
         browser.close()
 
 
