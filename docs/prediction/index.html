@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f0e9">
+  <title>Hotel Booking Cancellation Prediction (Deep Learning) · Reservation Intelligence</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="model-study.css">
+  <link rel="stylesheet" href="workflow.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="page-width masthead-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span data-i18n="brand">Reservation Intelligence</span></div>
+      <nav aria-label="On this page" data-i18n-aria="navigation">
+        <a href="#booking" data-i18n="navBooking">Booking form</a>
+        <a href="#result" data-i18n="navPrediction">Prediction</a>
+        <a href="#workflow" data-i18n="navWorkflow">Project workflow</a>
+        <a href="#models" data-i18n="navModels">Model comparison</a>
+      </nav>
+      <div class="language-picker" role="group" aria-label="Language" data-i18n-aria="languagePicker">
+        <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
+        <button type="button" data-lang="fr" lang="fr" aria-pressed="false">Français</button>
+        <button type="button" data-lang="zh" lang="zh-CN" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </header>
+  <main class="page-width">
+    <section class="intro" aria-labelledby="project-title">
+      <div class="intro-copy">
+        <h1 id="project-title"><span data-i18n="heroTitle">Hotel Booking Cancellation Prediction</span> <span class="method" data-i18n="heroMethod">(Deep Learning)</span></h1>
+        <p data-i18n="heroIntro">Estimate the chance that a single hotel reservation will be cancelled, then decide whether to follow up.</p>
+        <a class="notebook-link" id="analysis-notebook" href="https://github.com/LoganJiangCa/Hotel-Cancellation-Prediction/blob/main/notebooks/hotel_cancellation_prediction.ipynb"><span aria-hidden="true" class="book-glyph"></span><span data-i18n="heroNotebook">Open the original analysis notebook</span></a>
+      </div>
+      <img class="lobby" src="hotel-lobby.webp" width="1536" height="1024" fetchpriority="high" alt="">
+    </section>
+    <div class="workspace">
+      <form id="booking" class="form-card">
+        <div class="form-heading">
+          <h2 data-i18n="bookingDetails">Booking details</h2>
+          <button id="reset" type="button" class="reset" data-i18n="reset" disabled>Reset sample</button>
+        </div>
+        <p class="form-hint" data-i18n="formHint">Use the sample or edit its details. This model runs in your browser.</p>
+        <div id="primary-fields" class="fields"></div>
+        <details id="advanced" class="advanced">
+          <summary data-i18n="moreDetails">More booking details</summary>
+          <div id="additional-fields"></div>
+        </details>
+        <p id="error" class="error" role="alert" hidden></p>
+        <button id="submit" class="predict" type="submit" data-i18n="predict" disabled>Predict cancellation</button>
+      </form>
+      <section id="result" class="result" aria-labelledby="result-title" tabindex="-1">
+        <div class="result-head">
+          <h2 id="result-title" data-i18n="probabilityTitle">Cancellation probability</h2>
+          <div id="probability" class="probability">—</div>
+          <p id="result-description" class="result-description" data-i18n="initialDescription">Submit the booking to see its estimated risk.</p>
+          <div class="risk-scale" aria-hidden="true">
+            <div class="track"><div id="bar"></div><span class="cutoff"></span></div>
+            <div class="ticks"><span data-i18n="scaleZero">0%</span><span data-i18n="thresholdLabel">45% threshold</span><span data-i18n="scaleFull">100%</span></div>
+          </div>
+        </div>
+        <div class="result-body">
+          <h3 data-i18n="staffAction">Staff action</h3>
+          <p id="decision" class="decision" data-i18n="awaiting">Awaiting prediction</p>
+          <p class="rule" data-i18n="rule">Flag for follow-up when the estimated risk is above 45%.</p>
+          <div id="receipt" hidden>
+            <h3 data-i18n="scoredBooking">Scored booking</h3>
+            <p id="booking-summary"></p>
+            <details class="trace">
+              <summary data-i18n="predictionDetails">Prediction details</summary>
+              <dl><dt>Extra Trees V2</dt><dd id="trees-probability"></dd><dt>MLP V0</dt><dd id="mlp-probability"></dd><dt data-i18n="modelVersion">Model version</dt><dd id="model-version"></dd><dt data-i18n="scoring">Scoring</dt><dd data-i18n="inBrowser">In your browser</dd></dl>
+            </details>
+          </div>
+        </div>
+      </section>
+      <p id="announcement" class="sr-only" role="status"></p>
+    </div>
+    <section id="workflow" aria-labelledby="workflow-title"></section>
+    <section id="models" aria-labelledby="models-title" class="model-study"></section>
+  </main>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="model-section-entry.js"></script>
+</body>
+</html>

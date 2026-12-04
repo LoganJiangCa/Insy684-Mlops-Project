@@ -1,0 +1,26 @@
+#workflow {
+  border-top: 3px solid var(--ink);
+  padding-block: clamp(24px, 3.2vw, 46px) clamp(32px, 4vw, 60px);
+  scroll-margin-top: 16px;
+}
+#workflow p { line-height: 1.58; color: var(--muted); max-width: 70ch; }
+#workflow h3 { margin: 0; font-size: clamp(1.25rem, 1.8vw, 1.55rem); line-height: 1.2; }
+#workflow h4 { margin: 0; line-height: 1.35; font-size: 1.06rem; }
+#workflow a { display: inline-block; color: var(--ink); font-weight: 600; font-size: .9rem; text-underline-offset: 3px; }
+#workflow a:hover { color: var(--red); }
+.workflow-start, .workflow-lanes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(22px, 4vw, 60px); }
+.workflow-start { background: var(--ink); padding: clamp(18px, 2.6vw, 32px); color: var(--paper); align-items: center; row-gap: 16px; }
+#workflow .workflow-start p { color: #e9e0d3; margin-top: 8px; }
+#workflow .workflow-start a { color: var(--paper); }
+.workflow-start code { display: block; font: 600 clamp(.94rem, 1.5vw, 1.17rem)/1.45 var(--mono); overflow-wrap: anywhere; background: #473a30; padding: 10px 13px; border-inline-start: 3px solid #f1996c; }
+.workflow-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; }
+.workflow-lanes { align-items: start; margin-top: clamp(20px, 3vw, 34px); row-gap: 25px; }
+.workflow-lanes > section { border-top: 2px solid var(--ink); padding-top: 14px; min-width: 0; }
+.workflow-lanes ol { margin: 8px 0 12px; padding: 0; list-style: decimal; }
+.workflow-lanes li { padding: 12px 0 13px 6px; margin-inline-start: 23px; border-bottom: 1px solid var(--line); }
+.workflow-lanes li::marker { font: 650 .95rem var(--mono); color: var(--muted); }
+.workflow-lanes li p, .workflow-evidence p { margin: 4px 0; }
+.workflow-evidence { border-inline-start: 3px solid var(--red); padding-inline-start: 13px; margin-top: 20px; }
+@media (max-width: 800px) {
+  .workflow-start, .workflow-lanes { grid-template-columns: 1fr; }
+}
