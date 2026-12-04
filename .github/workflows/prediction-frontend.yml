@@ -4,6 +4,9 @@ on:
     paths:
       - 'frontend/**'
       - 'docker-compose.yml'
+      - 'requirements-model.txt'
+      - 'requirements-training.txt'
+      - 'requirements-api.txt'
       - 'integration/**'
       - 'examples/booking.json'
       - '.github/workflows/prediction-frontend.yml'

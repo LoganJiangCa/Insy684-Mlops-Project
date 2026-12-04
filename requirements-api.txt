@@ -5,3 +5,7 @@ mlflow==3.18.0
 SQLAlchemy==2.1.9
 psycopg[binary]==3.3.9
 prometheus-client==0.26.0
+
+# FastAPI 0.165.x uses the OpenTelemetry 1.45 logging API.
+opentelemetry-api==1.45.3
+opentelemetry-sdk==1.45.3
