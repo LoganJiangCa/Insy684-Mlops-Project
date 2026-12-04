@@ -93,3 +93,14 @@ jobs:
         run: docker compose logs
       - if: always()
         run: docker compose down -v
+
+  publish-monitoring:
+    needs: [unit, stack]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/publish.yml
+    with:
+      image: monitoring
+      dockerfile: monitoring/Dockerfile
