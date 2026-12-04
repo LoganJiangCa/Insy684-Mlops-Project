@@ -165,6 +165,9 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-mlops}
       POSTGRES_DB: ${POSTGRES_DB:-mlops}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      # Dashboard and alert provisioning share Grafana's SQLite database on first start.
+      GF_DATABASE_WAL: "true"
+      GF_DATABASE_TRANSACTION_RETRIES: "20"
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
       GF_AUTH_ANONYMOUS_ENABLED: "true"
