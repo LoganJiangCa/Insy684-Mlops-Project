@@ -36,12 +36,12 @@ The first start trains the model, so wait a few minutes. Check that everything i
 
 ```sh
 # macOS / Linux
-TRAFFIC_MODE=drift docker compose up -d traffic-simulator
+TRAFFIC_MODE=drift docker compose up -d --no-deps traffic-simulator
 ```
 
 ```powershell
 # Windows PowerShell
-$env:TRAFFIC_MODE = "drift"; docker compose up -d traffic-simulator
+$env:TRAFFIC_MODE = "drift"; docker compose up -d --no-deps traffic-simulator
 ```
 
 An orange marker appears on the charts. Within about two minutes, drifted features climb past 30%, the status turns **DRIFT DETECTED**, and **Input drift detected** fires in the **Alert rules** panel. ROC AUC falls toward 0.69 and **Model ROC AUC below 0.72** fires as well. Take the second screenshot.
@@ -49,11 +49,11 @@ An orange marker appears on the charts. Within about two minutes, drifted featur
 **3. Back to normal.**
 
 ```sh
-TRAFFIC_MODE=normal docker compose up -d traffic-simulator
+TRAFFIC_MODE=normal docker compose up -d --no-deps traffic-simulator
 ```
 
 ```powershell
-$env:TRAFFIC_MODE = "normal"; docker compose up -d traffic-simulator
+$env:TRAFFIC_MODE = "normal"; docker compose up -d --no-deps traffic-simulator
 ```
 
 As normal bookings replace the drifted ones in the 500-row window, the alerts resolve.
