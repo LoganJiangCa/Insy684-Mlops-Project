@@ -32,7 +32,7 @@ To run training alone, use `docker compose -f compose.training.yml up -d --build
 
 ## Single-booking prediction panel
 
-Open the [local prediction panel](http://localhost:8080) after starting Compose. Use the prefilled reservation or edit the details, then click **Predict cancellation**. The large percentage is the estimated cancellation probability for that booking. **Staff action** shows whether it crosses the 45% follow-up threshold. Editing any field clears the previous result.
+**[Open the online prediction panel](https://hotel-booking-risk-logan.creamyarrow4.chatgpt.site)** to score a booking in your browser. The web demo uses a fixed copy of the trained ensemble and processes booking details on your device. To demonstrate the API, PostgreSQL logs and monitoring, start Compose and use the [local prediction panel](http://localhost:8080). Use the prefilled reservation or edit the details, then click **Predict cancellation**. The large percentage is the estimated cancellation probability for that booking. **Staff action** shows whether it crosses the 45% follow-up threshold. Editing any field clears the previous result.
 
 ![One resort booking scored at 12.6% cancellation risk, with no follow-up required](docs/images/booking-risk-panel.webp)
 

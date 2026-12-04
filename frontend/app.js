@@ -1,4 +1,5 @@
-import { apiError, formatPrediction, groups, parseBooking } from './booking.js';
+import { formatPrediction, groups, parseBooking } from './booking.js';
+import { scoreBooking } from './prediction-client.js';
 
 const form = document.querySelector('#booking');
 const primary = document.querySelector('#primary-fields');
@@ -142,14 +143,7 @@ form.addEventListener('submit', async event => {
   decision.textContent = 'Calculating…';
   description.textContent = 'The model is scoring this booking.';
   try {
-    const response = await fetch('/predict', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(booking),
-      signal: AbortSignal.timeout(65000),
-    });
-    const data = await response.json().catch(() => null);
-    if (!response.ok) throw new Error(apiError(data, response.status));
+    const data = await scoreBooking(booking);
     renderPrediction(data ?? {}, booking);
   } catch (err) {
     clearResult('No prediction was returned for this booking.');

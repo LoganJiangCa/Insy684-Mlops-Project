@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#153d35">
+  <meta name="theme-color" content="#f4f4f4">
   <title>Booking cancellation risk · Reservation Intelligence</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -16,8 +16,8 @@
   </header>
   <main class="page-width">
     <div class="intro">
-      <h1>Booking cancellation risk</h1>
-      <p>Enter one reservation to estimate its chance of cancellation and see whether to follow up.</p>
+      <h1>Booking<br>cancellation risk</h1>
+      <p>Estimate the chance that a single hotel reservation will be cancelled, then decide whether to follow up.</p>
     </div>
     <div class="workspace">
       <form id="booking" class="form-card">
@@ -25,14 +25,14 @@
           <h2>Booking details</h2>
           <button id="reset" type="button" class="reset" disabled>Reset sample</button>
         </div>
-        <p class="form-hint">A sample booking is filled in. Use it as is or change the details.</p>
+        <p class="form-hint">Use the sample reservation or edit its details.</p>
         <div id="primary-fields" class="fields"></div>
         <details id="advanced" class="advanced">
           <summary>More booking details</summary>
           <div id="additional-fields"></div>
         </details>
         <p id="error" class="error" role="alert" hidden></p>
-        <button id="submit" class="predict" type="submit" disabled>Predict cancellation<span aria-hidden="true"> &rarr;</span></button>
+        <button id="submit" class="predict" type="submit" disabled>Predict cancellation</button>
       </form>
 
       <section id="result" class="result" aria-labelledby="result-title" tabindex="-1">
@@ -42,7 +42,7 @@
           <p id="result-description" class="result-description">Submit the booking to see its estimated risk.</p>
           <div class="risk-scale" aria-hidden="true">
             <div class="track"><div id="bar"></div><span class="cutoff"></span></div>
-            <div class="ticks"><span>0%</span><span>45% follow-up threshold</span><span>100%</span></div>
+            <div class="ticks"><span>0%</span><span>45% threshold</span><span>100%</span></div>
           </div>
         </div>
         <div class="result-body">
