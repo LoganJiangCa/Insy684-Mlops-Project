@@ -7,6 +7,7 @@ on:
       - 'integration/**'
       - 'examples/booking.json'
       - '.github/workflows/prediction-frontend.yml'
+      - '.github/scripts/configure_ci_postgres.py'
   push:
     branches: [feature/prediction-frontend, main]
 permissions:
@@ -25,11 +26,12 @@ jobs:
   stack:
     runs-on: ubuntu-latest
     timeout-minutes: 35
-    env:
-      POSTGRES_PASSWORD: disposable-ci-password
-      DATABASE_URL: postgresql+psycopg://mlops:disposable-ci-password@postgres:5432/mlops
     steps:
       - uses: actions/checkout@v6
+      - name: Configure CI database credentials
+        env:
+          CI_POSTGRES_PASSWORD: ${{ secrets.CI_POSTGRES_PASSWORD }}
+        run: python3 .github/scripts/configure_ci_postgres.py
       - run: docker compose config --quiet
       - run: docker compose up -d --build --wait --wait-timeout 1500 frontend
       - name: Verify frontend proxy and model response

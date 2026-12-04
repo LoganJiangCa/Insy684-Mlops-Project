@@ -111,6 +111,8 @@ One Grafana dashboard at http://localhost:3000 shows request rate, latency and e
 
 Team members submit work through feature branches and pull requests. A teammate reviews the changes and leaves specific feedback. After approval and successful checks, merge with a merge commit or rebase. Keep local credentials in an ignored `.env` file and CI credentials in GitHub Actions secrets. [Pull requests](https://github.com/LoganJiangCa/Insy684-Mlops-Project/pulls?q=is%3Apr) · [Original INSY 674 modeling project](https://github.com/LoganJiangCa/Hotel-Cancellation-Prediction)
 
+The API, frontend and monitoring tests use the repository Actions secret `CI_POSTGRES_PASSWORD` for their disposable PostgreSQL databases. When GitHub withholds secrets (for example, on fork pull requests), each job generates its own temporary password.
+
 ## End-to-end workflow
 
 1. **Start and train.** Run `docker compose up -d --build`. Prefect reads the bookings, splits them by arrival date and trains the two classifiers. MLflow registers the ensemble, and training passes the verified model version to the API.

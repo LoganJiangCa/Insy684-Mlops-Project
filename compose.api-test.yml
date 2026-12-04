@@ -46,7 +46,7 @@ services:
       dockerfile: model_api/Dockerfile
       target: runtime
     environment:
-      DATABASE_URL: postgresql+psycopg://mlops:${POSTGRES_PASSWORD}@postgres:5432/mlops
+      DATABASE_URL: postgresql+psycopg://mlops:${CI_POSTGRES_URL_PASSWORD:-${POSTGRES_PASSWORD}}@postgres:5432/mlops
       MLFLOW_TRACKING_URI: http://mlflow:5000
       MODEL_NAME: hotel-cancellation
       MODEL_VERSION: "1"
@@ -72,7 +72,7 @@ services:
       dockerfile: model_api/Dockerfile
       target: test
     environment:
-      TEST_DATABASE_URL: postgresql+psycopg://mlops:${POSTGRES_PASSWORD}@postgres:5432/mlops
+      TEST_DATABASE_URL: postgresql+psycopg://mlops:${CI_POSTGRES_URL_PASSWORD:-${POSTGRES_PASSWORD}}@postgres:5432/mlops
       API_URL: http://api:8000
       FIXTURE_DIR: /fixture
     volumes:
