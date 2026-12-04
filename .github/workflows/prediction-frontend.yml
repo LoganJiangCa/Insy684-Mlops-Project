@@ -7,6 +7,7 @@ on:
       - 'integration/**'
       - 'examples/booking.json'
       - '.github/workflows/prediction-frontend.yml'
+      - '.github/scripts/check_booking_panel.py'
       - '.github/scripts/configure_ci_postgres.py'
   push:
     branches: [feature/prediction-frontend, main]
@@ -24,7 +25,7 @@ jobs:
       - run: node --check frontend/app.js
       - run: docker build -f frontend/Dockerfile .
   stack:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v6
@@ -42,6 +43,19 @@ jobs:
           python -c 'import json; r=json.load(open("result.json")); assert round(r["cancellation_probability"]*100,1)==12.6, r; assert r["flag_for_follow_up"] is False, r; print(r)'
           test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{}' http://localhost:8080/predict)" = 422
           docker compose exec -T postgres psql -U mlops -d mlops -c 'SELECT request_id, cancellation_probability, flag_for_follow_up FROM hotel_prediction_logs;'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Test the booking panel in Chromium
+        run: |
+          python -m pip install playwright==1.64.0
+          python -m playwright install --with-deps chromium
+          python .github/scripts/check_booking_panel.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: booking-panel
+          path: screenshots/booking-panel*.png
+          if-no-files-found: error
       - if: failure()
         run: docker compose logs
       - if: always()

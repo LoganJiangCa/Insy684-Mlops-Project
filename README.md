@@ -30,6 +30,14 @@ To run training alone, use `docker compose -f compose.training.yml up -d --build
 
 **Find the checks on GitHub.** Open [Actions](https://github.com/LoganJiangCa/Insy684-Mlops-Project/actions), choose a workflow, select a run, then click its job. Use **CI → Unit tests** for model tests, **Model API → container-integration** for the database check, **Prediction frontend → stack** for a prediction through the browser route, and **Monitoring → Full stack with drift alert** for the alarm. For a published image, open the relevant workflow’s `main` run and select its **publish** job. Each image has a commit SHA tag and a `latest` tag.
 
+## Single-booking prediction panel
+
+Open the [local prediction panel](http://localhost:8080) after starting Compose. Use the prefilled reservation or edit the details, then click **Predict cancellation**. The large percentage is the estimated cancellation probability for that booking. **Staff action** shows whether it crosses the 45% follow-up threshold. Editing any field clears the previous result.
+
+![One resort booking scored at 12.6% cancellation risk, with no follow-up required](docs/images/booking-risk-panel.webp)
+
+The preview shows the [API response for the shared sample booking](https://github.com/LoganJiangCa/Insy684-Mlops-Project/actions/runs/47252569404/job/144771738063). The [Grafana dashboard](#monitoring-dashboard) shows how predictions and model quality change across bookings.
+
 ## Shared booking for the API, form and simulator
 
 Use this JSON as the request body for `POST /predict`. The form and integration test use the same [sample booking](examples/booking.json). Keep `agent` and `company` present when null.
