@@ -1,5 +1,5 @@
 # One image for the traffic simulator and the Evidently drift monitor.
-FROM python:3.12-slim
+FROM python:3.12-slim AS runtime
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app
 
