@@ -11,23 +11,19 @@ permissions:
 jobs:
   api-tests:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_USER: mlops
-          POSTGRES_PASSWORD: disposable-ci-password
-          POSTGRES_DB: api_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U mlops -d api_test"
-          --health-interval 5s --health-timeout 5s --health-retries 20
     env:
-      TEST_DATABASE_URL: postgresql+psycopg://mlops:disposable-ci-password@localhost:5432/api_test
       MLFLOW_DISABLE_AGENT_HINT: "1"
     steps:
       - uses: actions/checkout@v6
+      - name: Set up CI database credentials
+        env:
+          CI_POSTGRES_PASSWORD: ${{ secrets.CI_POSTGRES_PASSWORD }}
+        run: python3 .github/scripts/ci_postgres.py
+      - name: Start PostgreSQL for API tests
+        run: |
+          docker run --detach --name api-test-postgres --publish 127.0.0.1:5432:5432 \
+            --env POSTGRES_USER=mlops --env POSTGRES_DB=api_test --env POSTGRES_PASSWORD postgres:16-alpine
+          timeout 90 bash -c 'until docker exec api-test-postgres pg_isready -h 127.0.0.1 -U mlops -d api_test; do sleep 1; done'
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
@@ -41,10 +37,12 @@ jobs:
   container-integration:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      POSTGRES_PASSWORD: disposable-ci-password
     steps:
       - uses: actions/checkout@v6
+      - name: Set up CI database credentials
+        env:
+          CI_POSTGRES_PASSWORD: ${{ secrets.CI_POSTGRES_PASSWORD }}
+        run: python3 .github/scripts/ci_postgres.py
       - name: Start API container with registered hotel model and PostgreSQL
         run: docker compose -p api-check -f compose.api-test.yml up -d --build --wait --wait-timeout 900 api
       - name: Call the API container and check database and metrics

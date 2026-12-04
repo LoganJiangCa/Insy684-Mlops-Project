@@ -109,7 +109,7 @@ One Grafana dashboard at http://localhost:3000 shows request rate, latency and e
 
 ## Team workflow on GitHub
 
-Team members submit work through feature branches and pull requests. A teammate reviews the changes and leaves specific feedback. After approval and successful checks, merge with a merge commit or rebase. Keep local credentials in an ignored `.env` file and CI credentials in GitHub Actions secrets. [Pull requests](https://github.com/LoganJiangCa/Insy684-Mlops-Project/pulls?q=is%3Apr) · [Original INSY 674 modeling project](https://github.com/LoganJiangCa/Hotel-Cancellation-Prediction)
+Team members submit work through feature branches and pull requests. A teammate reviews the changes and leaves specific feedback. After approval and successful checks, merge with a merge commit or rebase. Keep local credentials in an ignored `.env` file. CI uses the repository Actions secret `CI_POSTGRES_PASSWORD` for its disposable PostgreSQL databases when available. Jobs without access to that secret generate a random password for that job. [Pull requests](https://github.com/LoganJiangCa/Insy684-Mlops-Project/pulls?q=is%3Apr) · [Original INSY 674 modeling project](https://github.com/LoganJiangCa/Hotel-Cancellation-Prediction)
 
 ## End-to-end workflow
 

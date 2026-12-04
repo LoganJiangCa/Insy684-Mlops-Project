@@ -2,6 +2,7 @@ name: Monitoring
 on:
   pull_request:
     paths:
+      - '.github/scripts/ci_postgres.py'
       - 'monitoring/**'
       - 'tests/monitoring/**'
       - 'requirements-monitoring.txt'
@@ -33,12 +34,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
-      POSTGRES_PASSWORD: disposable-ci-password
-      DATABASE_URL: postgresql+psycopg://mlops:disposable-ci-password@postgres:5432/mlops
       REQUESTS_PER_SECOND: "10"
       MONITOR_INTERVAL_SECONDS: "10"
     steps:
       - uses: actions/checkout@v6
+      - name: Set up CI database credentials
+        env:
+          CI_POSTGRES_PASSWORD: ${{ secrets.CI_POSTGRES_PASSWORD }}
+        run: python3 .github/scripts/ci_postgres.py
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
