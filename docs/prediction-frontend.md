@@ -8,7 +8,7 @@
    git clone https://github.com/LoganJiangCa/Insy684-Mlops-Project.git
    cd Insy684-Mlops-Project
    git fetch origin
-   git switch feature/prediction-frontend
+   git switch main
    git pull --ff-only
    ```
 3. Copy the example configuration if you do not already have a local .env:
@@ -23,7 +23,7 @@
    docker compose logs -f training
    ```
    Training takes time. Wait for the verified model line and the sample probability; Ctrl+C exits the log viewer, not the services. Training is a one-shot job and should exit with code 0. The API waits for training, MLflow and PostgreSQL; the frontend waits for the API health check.
-5. Check status with `docker compose ps -a`. Visit http://localhost:8080 and click Predict cancellation. The sample should display 12.6% (Linux reference model), with no follow-up required. Retraining can yield slightly different numbers on another platform. Check the actual returned model version and request ID rather than treating a reference as a hardcoded result. Change the arrival date to February 30 to verify validation. Reset the sample.
+5. Check status with `docker compose ps -a`. Open the [single-booking prediction panel](http://localhost:8080) and click **Predict cancellation**. Edit the six visible fields or expand **More booking details** to access the rest. The sample should display 12.6% (Linux reference model), with no follow-up required. Retraining can yield slightly different numbers on another platform. Check the actual returned model version and request ID rather than treating a reference as a hardcoded result. Change the arrival date to February 30 to verify validation. Reset the sample.
 6. Verify the DB row (request ID should match the browser):
    ```powershell
    docker compose exec postgres psql -U mlops -d mlops -c "SELECT request_id, cancellation_probability, flag_for_follow_up, model_version FROM hotel_prediction_logs ORDER BY created_at DESC LIMIT 1;"

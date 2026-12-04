@@ -1,6 +1,67 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reservation Intelligence</title><link rel="stylesheet" href="style.css"></head>
-<body><header><div class="brand">RI <span>Reservation Intelligence</span></div><span class="tag">INSY 684 · Hotel operations</span></header>
-<main><div class="intro"><p class="eyebrow">BOOKING RISK ASSESSMENT</p><h1>Know which reservations need attention.</h1><p>Enter booking-time information to estimate the likelihood of cancellation.</p></div>
-<div class="layout"><form id="booking"><div class="formhead"><div><h2>Booking details</h2><p>All fields are editable. Optional values may be left blank.</p></div><button type="button" id="reset" class="secondary">Reset sample</button></div><div id="fields"></div><div id="error" role="alert" hidden></div><button id="submit" type="submit">Predict cancellation →</button></form>
-<aside><section class="result" aria-live="polite"><p class="eyebrow">MODEL OUTPUT</p><h2>Cancellation probability</h2><div id="probability" class="score">—</div><div class="track"><div id="bar"></div><span></span></div><div class="scale"><span>0%</span><span>45% threshold</span><span>100%</span></div><p id="decision" class="decision">Submit a booking to see its risk.</p><p id="meta" class="meta"></p></section><section class="note"><h3>How to interpret</h3><p>Bookings strictly above 45% are flagged for follow-up. The model supports staff judgment; it does not cancel reservations.</p><p>Predictions are saved by the API when successful.</p></section></aside></div></main><footer>Hotel cancellation prediction · Extra Trees + MLP ensemble</footer><script type="module" src="app.js"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f4f4">
+  <title>Booking cancellation risk · Reservation Intelligence</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="page-width masthead-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Reservation Intelligence</div>
+      <nav aria-label="On this page"><a href="#booking">Booking form</a><a href="#result">Prediction</a></nav>
+    </div>
+  </header>
+  <main class="page-width">
+    <div class="intro">
+      <h1>Booking<br>cancellation risk</h1>
+      <p>Estimate the chance that a single hotel reservation will be cancelled, then decide whether to follow up.</p>
+    </div>
+    <div class="workspace">
+      <form id="booking" class="form-card">
+        <div class="form-heading">
+          <h2>Booking details</h2>
+          <button id="reset" type="button" class="reset" disabled>Reset sample</button>
+        </div>
+        <p class="form-hint">Use the sample reservation or edit its details.</p>
+        <div id="primary-fields" class="fields"></div>
+        <details id="advanced" class="advanced">
+          <summary>More booking details</summary>
+          <div id="additional-fields"></div>
+        </details>
+        <p id="error" class="error" role="alert" hidden></p>
+        <button id="submit" class="predict" type="submit" disabled>Predict cancellation</button>
+      </form>
+
+      <section id="result" class="result" aria-labelledby="result-title" tabindex="-1">
+        <div class="result-head">
+          <h2 id="result-title">Cancellation probability</h2>
+          <div id="probability" class="probability">—</div>
+          <p id="result-description" class="result-description">Submit the booking to see its estimated risk.</p>
+          <div class="risk-scale" aria-hidden="true">
+            <div class="track"><div id="bar"></div><span class="cutoff"></span></div>
+            <div class="ticks"><span>0%</span><span>45% threshold</span><span>100%</span></div>
+          </div>
+        </div>
+        <div class="result-body">
+          <h3>Staff action</h3>
+          <p id="decision" class="decision">Awaiting prediction</p>
+          <p class="rule">Flag for follow-up when the estimated risk is above 45%.</p>
+          <div id="receipt" hidden>
+            <h3>Scored booking</h3>
+            <p id="booking-summary"></p>
+            <details class="trace">
+              <summary>Prediction details</summary>
+              <dl><dt>Model version</dt><dd id="model-version"></dd><dt>Request ID</dt><dd id="request-id"></dd></dl>
+            </details>
+          </div>
+        </div>
+      </section>
+      <p id="announcement" class="sr-only" role="status"></p>
+    </div>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
